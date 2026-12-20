@@ -167,6 +167,8 @@ class Corrections:
                 self.log.append((row["id"], text, i, text[i], p, new, why))
             if new == "?":
                 continue
+            if "|" in new:  # alternatives: keep those the table knows (feng2|feng5 -> feng2)
+                new = "|".join(x for x in new.split("|") if x in self.table.get(text[i], [])) or new
             if new != p and not set(new.split("|")) <= set(self.table.get(text[i], [])):
                 sys.exit(f"correction {why}: {new} is not a reading of {text[i]} in the table ({row['id']})")
             out.append([i, new])
