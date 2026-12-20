@@ -32,7 +32,8 @@ rl.on("line", (line) => {
     at = k + e.origin.length;
   }
   at = 0;
-  for (const word of P.segment(t, { format: P.OutputFormat.ZhArray })) {
+  for (const piece of P.segment(t, { format: P.OutputFormat.ZhArray })) {
+    const word = Array.isArray(piece) ? piece.join("") : piece; // ZhArray gives each word as a list of characters
     const k = t.indexOf(word, at);
     if (k < 0) continue;
     for (let j = 0; j < word.length; j++) ws[k + j] = [k, word.length];
