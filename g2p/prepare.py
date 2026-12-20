@@ -145,6 +145,7 @@ class Corrections:
                 self.patterns.append((rx, canon(row["new"]), row.get("only", "*") or "*", row.get("note", "")))
         self.used = Counter()
         self.log = []
+        self.errors = []
 
     def apply(self, row):
         text, out = row["text"], []
@@ -161,23 +162,31 @@ class Corrections:
                 self.used["items", (text, i)] += 1
             elif i in hits and "|" not in p:
                 new, n = hits[i]
-                why = f"patterns.tsv:{n + 2}"
+                why = f"patterns.tsv: {self.patterns[n][0].pattern}"
                 self.used["patterns", n] += 1
-            if why and new != p:
-                self.log.append((row["id"], text, i, text[i], p, new, why))
             if new == "?":
+                if why:
+                    self.log.append((row["id"], text, i, text[i], p, "?", why))
                 continue
-            if "|" in new:  # alternatives: keep those the table knows (feng2|feng5 -> feng2)
-                new = "|".join(x for x in new.split("|") if x in self.table.get(text[i], [])) or new
-            if new != p and not set(new.split("|")) <= set(self.table.get(text[i], [])):
-                sys.exit(f"correction {why}: {new} is not a reading of {text[i]} in the table ({row['id']})")
+            if new != p:
+                # A neutral tone the table lacks (打量 liang5): accept the table's tones of that syllable.
+                known = self.table.get(text[i], [])
+                asked = new
+                parts = [x for y in new.split("|") for x in
+                         ([y] if y in known or y[-1] != "5" else [k for k in known if k[:-1] == y[:-1]])]
+                new = "|".join(x for x in parts if x in known)
+                if not new:
+                    self.errors.append(f"{why}: {text[i]} {p} -> {asked} not in the table {known} ({row['id']}: {text})")
+                    continue
+                if new != p:
+                    self.log.append((row["id"], text, i, text[i], p, new, why))
             out.append([i, new])
         row["labels"] = out
         return row
 
     def unused(self):
         a = [f"items: {t} @{i}" for (t, i) in self.items if self.used["items", (t, i)] == 0]
-        b = [f"patterns.tsv:{n + 2} {rx.pattern}" for n, (rx, *_rest) in enumerate(self.patterns) if self.used["patterns", n] == 0]
+        b = [f"patterns.tsv: {rx.pattern}" for n, (rx, *_rest) in enumerate(self.patterns) if self.used["patterns", n] == 0]
         return a + b
 
 
@@ -202,11 +211,13 @@ def main():
 
     def clean(row, sandhi=False):
         text = row["text"]
-        labels = [[i, p] for i, p in row["labels"] if p and text[i] in poly]
-        if sandhi:
-            n = len(labels)
-            labels = sandhi_fix(text, labels, table)
+        labels = [[i, p] for i, p in row["labels"] if p]
+        if sandhi:  # needs the tones of every neighbour, polyphone or not
+            n = sum(text[i] in poly for i, _ in labels)
+            labels = [x for x in sandhi_fix(text, labels, table) if text[x[0]] in poly]
             dropped_sandhi[row["id"].split("/")[0]] += n - len(labels)
+        else:
+            labels = [x for x in labels if text[x[0]] in poly]
         keep = []
         for i, p in labels:
             if p in table[text[i]] or (text, i) in corr.items:
@@ -249,6 +260,10 @@ def main():
         if row["labels"]:
             row.pop("split")
             everyday.append(row)
+
+    if corr.errors:
+        sys.exit("corrections that give a reading the table lacks (add it to data/candidates.tsv or fix the correction):\n"
+                 + "\n".join(corr.errors))
 
     tests = {"test_cpp": rows["cpp", "test"], "test_cvte": rows.get(("cvte", "test"), []), "test_everyday": everyday}
     held = {r["text"] for v in tests.values() for r in v}
@@ -309,7 +324,7 @@ def main():
 
     # ---- stats
     char_count = Counter(r["text"][i] for r in train for i, _ in r["labels"])
-    by = Counter(x[6].split(":")[0] for x in corr.log)
+    by = Counter(x[6].split(":")[0] for x in corr.log)  # file name
     L = ["# Data", "",
          f"Readings table: {len(table)} characters, **{len(poly)} with 2+ readings**, {len(labels)} distinct readings "
          f"among them (the model's labels).", "",
