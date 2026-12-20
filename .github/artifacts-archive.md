@@ -1,0 +1,23 @@
+Files that GitHub Actions runs in this repository kept as workflow artifacts, moved here to free the artifact storage quota. Each zip is the artifact exactly as GitHub served it. The name says which artifact and which run made it: `<artifact>-run<run id>.zip`. The run is at `https://github.com/infdeskj5/own-g2p-model/actions/runs/<run id>`. The table at the end gives each run's workflow, commit, date and size, and `SHA256SUMS.txt` holds the checksums.
+
+These are data builds, label audits and test packs, not models for apps. The models are in the `own-g2p-v*` releases.
+
+## Data builds (workflow "Build data and audit labels", `data.yml`)
+
+Each `data` zip is `build/data` as `python -m g2p.prepare` wrote it at that commit: `train.jsonl`, `dev.jsonl`, the three test sets, `readings.json`, `labels.txt`, `stats.md`, `corrections_applied.tsv`, `conflicts.tsv`. They can be rebuilt from the commit at any time; they are kept to show what each correction round changed.
+
+- **`data-run50577633624.zip`** and **`data-run50578243377.zip`**. CVTE-Poly cap 6000, with only the 962 hand corrections of the AISHELL-3 test set (`items_aishell3_test.tsv`). 645,063 training sentences. The two runs differ only in the audit code, not in the data.
+- **`data-run50578878622.zip`**. Same data, built for the third audit (the one that wrote `flagged.tsv`).
+- **`data-run50579182596.zip`**. First build with the reviewed audit corrections: 4,247 corrections applied (3,285 from `items_audit.tsv`, 962 from `items_aishell3_test.tsv`). This is the data the first full training (`own-g2p-v1`) starts from, except that the training uses cap 2000.
+
+## Label audits (workflow "Build data and audit labels", `data.yml`)
+
+Labels that both pypinyin and pinyin-pro (+ "modern" dictionary) contradict, before any audit correction.
+
+- **`audit-run50577633624.zip`**. First audit. Its word groups are empty: the pinyin-pro script did not join the words of `segment()` (fixed in the next commit). The single-character groups and the agreement table are valid.
+- **`audit-run50578243377.zip`**. `summary.md`, `clusters.tsv` (1,143 word groups, 6,663 labels) and `singles.tsv` (364 groups, 37,875 labels). The 192 largest word groups were reviewed by hand into `data/corrections/audit_decisions.tsv` (114 fix, 78 keep).
+- **`audit-run50578878622.zip`**. The same audit plus `flagged.tsv`, every flagged label with its sentence. `python -m g2p.decide` read it to write `data/corrections/items_audit.tsv`.
+
+## Training smoke test (workflow "Train, export and release", `train.yml`)
+
+- **`smoke-pack-run50577636667.zip`** (about 250 MB). `build/release` of a smoke run: 3,000 training sentences, one epoch, so the scores mean nothing. It holds a full pack (`model.onnx`, `model.int8.onnx`, `vocab.txt`, `labels.txt`, `readings.json`, `manifest.json`), both zips and `report.md`. It shows the pipeline works end to end: ONNX fp32 equal to PyTorch, int8 model 28.7 MB.
