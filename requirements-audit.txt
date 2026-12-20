@@ -1,0 +1,2 @@
+# Label audit (g2p/audit.py). pinyin-pro comes from npm (scripts/node/package.json).
+pypinyin==0.55.0

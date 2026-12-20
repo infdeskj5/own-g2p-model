@@ -1,0 +1,75 @@
+name: Build data and audit labels
+
+# Builds build/data from the pinned sources and data/corrections, then (optionally) lists the labels
+# that pypinyin and pinyin-pro both contradict, for review. Results are artifacts of the run.
+on:
+  workflow_dispatch:
+    inputs:
+      audit:
+        description: "Also run the label audit"
+        type: boolean
+        default: true
+      cap:
+        description: "CVTE-Poly cap per (character, reading)"
+        default: "6000"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: build/sources
+          key: sources-v1
+      - name: Build the data
+        run: python -m g2p.prepare --cap "${{ inputs.cap }}"
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      - run: cat build/data/stats.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data
+          path: build/data
+          retention-days: 14
+
+  audit:
+    if: inputs.audit
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/download-artifact@v4
+        with:
+          name: data
+          path: build/data
+      - name: Install pypinyin and pinyin-pro
+        run: |
+          python -m pip install -r requirements-audit.txt
+          mkdir -p build/node && cp scripts/node/package.json build/node/ && npm install --prefix build/node --no-audit --no-fund
+      - name: Audit
+        run: python -m g2p.audit
+      - run: cat build/audit/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audit
+          path: build/audit
+          retention-days: 30

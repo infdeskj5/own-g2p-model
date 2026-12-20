@@ -1,0 +1,5 @@
+# Replaces the readings-table entry of a character (space-separated readings, numbered tones).
+# A single reading makes the character a monophone: it gets no labels and the model is not asked.
+char	readings	note
+一	yi1	tone changes (yi2, yi4) follow a rule after conversion, as in the app
+不	bu4	tone change (bu2) follows a rule after conversion

@@ -1,0 +1,5 @@
+# Pattern corrections: a Python regular expression with exactly one group, the character to fix.
+# Every labelled occurrence of that group gets `new` (the hand corrections in items*.tsv come first).
+# only: an id prefix (cpp, cvte, aishell3) to limit the rule to one source, or * for all.
+# Add a rule only after checking its matches in the audit report (audit/clusters.tsv) against a dictionary.
+pattern	new	only	note
