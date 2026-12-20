@@ -9,6 +9,7 @@ only a neutral tone. Flags are grouped by the pinyin-pro word around the charact
 settle hundreds of sentences (提供 gong4 -> gong1). Single-character words are grouped by character.
 
 Output in --out:
+  flagged.tsv   every flag: id, text, index, char, label, both systems, word, offset in the word
   clusters.tsv  flags inside words of 2+ characters: count, word, char, label, both systems, sources, examples
   singles.tsv   flags on one-character words (weaker evidence: often the dictionary is the one wrong)
   summary.md    agreement per source and the largest groups
@@ -70,6 +71,8 @@ def main():
 
     stats = defaultdict(Counter)
     clusters, singles = defaultdict(list), defaultdict(list)
+    flagged = open(out / "flagged.tsv", "w", encoding="utf-8", newline="\n")
+    flagged.write("id\ttext\tindex\tchar\tlabel\tdictionaries\tword\toffset\n")
     for r, p, q in zip(rows, pp, py):
         src = r["id"].split("/")[0] + ("" if r["file"] == "train" else f" ({r['file']})")
         text = r["text"]
@@ -87,11 +90,15 @@ def main():
                 s["neutral tone only"] += 1
                 continue
             s["flagged"] += 1
+            if "\t" not in text:
+                flagged.write(f"{r['id']}\t{text}\t{i}\t{text[i]}\t{gold}\t{a1}\t{text[ws:ws + wl]}\t{i - ws}\n")
             example = f"{text[:i]}[{text[i]}]{text[i + 1:]}"
             if wl >= 2:
                 clusters[text[ws:ws + wl], i - ws, gold, a1].append((src, example))
             else:
                 singles[text[i], gold, a1].append((src, example))
+
+    flagged.close()
 
     def write(path, groups, head, key):
         with open(path, "w", encoding="utf-8", newline="\n") as f:

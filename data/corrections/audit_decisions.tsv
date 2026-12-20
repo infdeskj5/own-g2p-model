@@ -1,0 +1,197 @@
+# Decisions on the word groups of the label audit (data.yml run 50578243377, 2026-12-20), each checked against
+# Xiandai Hanyu Cidian and the group's sentences. fix: every flagged label of the group gets `new`;
+# keep: the label stands (often the group comes from a wrong word split, see note).
+# g2p/decide.py turns the fix rows into items_audit.tsv, using the audit's flagged.tsv.
+word	char	label	new	decision	note
+供应	应	ying1	ying4	fix	
+分子筛	分	fen4	fen1	fix	
+因为	为	wei2	wei4	fix	
+高分子	分	fen4	fen1	fix	
+兴奋剂	兴	xing4	xing1	fix	
+教学	教	jiao1	jiao4	fix	
+长门	长	zhang3	chang2	fix	
+提供	供	gong4	gong1	fix	
+明朝	朝	zhao1	chao2	fix	
+处理	处	chu4	chu3	fix	
+分子	分	fen4	fen1	fix	
+发电	发	fa4	fa1	fix	
+应用	应	ying1	ying4	fix	
+御史大夫	大	dai4	da4	fix	
+长子	长	chang2	zhang3	fix	
+河曲	曲	qu3	qu1	fix	
+噶厦	厦	sha4	xia4	fix	
+五行	行	hang2	xing2	fix	
+旋转	转	zhuan4	zhuan3	fix	
+供应	供	gong4	gong1	fix	
+东莞	莞	wan3	guan3	fix	
+下载	载	zai3	zai4	fix	
+应付	应	ying1	ying4	fix	
+转轴	转	zhuan3	zhuan4	fix	
+尽管	尽	jin4	jin3	fix	
+九重	重	zhong4	chong2	fix	
+短发	发	fa1	fa4	fix	
+参与	与	yu3	yu4	fix	
+撒拉族	撒	sa3	sa1	fix	
+教会	教	jiao1	jiao4	fix	
+士大夫	大	dai4	da4	fix	
+老区	区	ou1	qu1	fix	
+石磨	磨	mo2	mo4	fix	
+影片	片	pian1	pian4	fix	
+曲率	曲	qu3	qu1	fix	
+行政区	行	hang2	xing2	fix	
+调拨	调	tiao2	diao4	fix	
+杯葛	葛	ge3	ge2	fix	
+干将莫邪	将	jiang4	jiang1	fix	
+分子量	分	fen4	fen1	fix	
+喇叭	喇	la1	la3	fix	
+披露	露	lou4	lu4	fix	
+蒙古族	蒙	meng2	meng3	fix	
+九曲	曲	qu3	qu1	fix	
+分子式	分	fen4	fen1	fix	
+难民	难	nan2	nan4	fix	
+给予	给	gei3	ji3	fix	
+尽快	尽	jin4	jin3	fix	
+反应	应	ying1	ying4	fix	
+角斗	角	jiao3	jue2	fix	
+轮转	转	zhuan3	zhuan4	fix	
+肖像	肖	xiao1	xiao4	fix	
+串行	行	hang2	xing2	fix	
+款曲	曲	qu3	qu1	fix	
+透露	露	lou4	lu4	fix	
+应答	应	ying1	ying4	fix	
+鹰爪	爪	zhua3	zhao3	fix	
+载畜量	载	zai3	zai4	fix	
+塞上	塞	sai1	sai4	fix	
+车行道	行	hang2	xing2	fix	
+法相宗	相	xiang1	xiang4	fix	
+将军	将	jiang4	jiang1	fix	
+转筋	转	zhuan3	zhuan4	fix	
+曲霉	曲	qu3	qu1	fix	
+处于	处	chu4	chu3	fix	
+单挑	挑	tiao3	tiao1	fix	
+分散	散	san3	san4	fix	
+舍身	舍	she4	she3	fix	
+刨花	刨	pao2	bao4	fix	
+角色	角	jiao3	jue2	fix	
+钻孔	钻	zuan4	zuan1	fix	
+参与	与	yu2	yu4	fix	
+辟邪	辟	pi4	bi4	fix	
+大行星	行	hang2	xing2	fix	
+剀切	切	qie1	qie4	fix	
+逮捕	逮	dai3	dai4	fix	
+缝合	缝	feng4	feng2	fix	
+小曲	曲	qu1	qu3	fix	
+市场	场	chang2	chang3	fix	
+调查	调	tiao2	diao4	fix	
+没世	没	mei2	mo4	fix	
+适当	当	dang1	dang4	fix	
+背包	背	bei4	bei1	fix	
+乐舞	乐	le4	yue4	fix	
+送还	还	hai2	huan2	fix	
+悄然	悄	qiao1	qiao3	fix	
+成为	为	wei4	wei2	fix	
+自省	省	sheng3	xing3	fix	
+飞将军	将	jiang4	jiang1	fix	
+杂种	种	zhong4	zhong3	fix	
+承载	载	zai3	zai4	fix	
+封禅	禅	chan2	shan4	fix	
+肖像权	肖	xiao1	xiao4	fix	
+衷曲	曲	qu3	qu1	fix	
+尽可能	尽	jin4	jin3	fix	
+歌曲	曲	qu1	qu3	fix	
+主角	角	jiao3	jue2	fix	
+模样	模	mo2	mu2	fix	
+制片	片	pian1	pian4	fix	
+红点颏	颏	ke2	ke1	fix	
+干犯	干	gan4	gan1	fix	
+蔓延	蔓	man2	man4	fix	
+应对	应	ying1	ying4	fix	
+重头戏	重	chong2	zhong4	fix	
+散曲	散	san4	san3	fix	
+削减	削	xiao1	xue1	fix	
+切当	切	qie1	qie4	fix	
+丧门星	丧	sang4	sang1	fix	
+供电	供	gong4	gong1	fix	
+发电机	发	fa4	fa1	fix	
+发行	行	hang2	xing2	fix	
+遇难	难	nan2	nan4	fix	
+蔽塞	塞	sai1	se4	fix	
+为着	为	wei2	wei4	fix	
+标识	识	zhi4	shi2	keep	Xiandai Hanyu 7th ed. gives biaozhi
+鸡血石	血	xue4	xie3	keep	xue4 in compounds
+灰分	分	fen4	fen1	keep	huifen
+出血	血	xue4	xie3	keep	chuxue
+脑出血	血	xue4	xie3	keep	chuxue
+累犯	累	lei3	lei4	keep	leifan
+马扎	扎	zha1	zha2	keep	马扎尔, 乞力马扎罗: zha1
+转轮	转	zhuan3	zhuan4	keep	转轮王, unsure
+一发	发	fa4	fa1	keep	mixed: 千钧一发 fa4, 一发不可收拾 fa1
+引种	种	zhong4	zhong3	keep	yinzhong
+室内乐	乐	yue4	le4	keep	shineiyue
+市长	长	chang2	zhang3	keep	wrong split: 许昌市+长葛市, 福州市+长乐区
+省长	长	chang2	zhang3	keep	wrong split: 湖南省+长沙
+州长	长	chang2	zhang3	keep	wrong split: 福州+长乐
+次长	长	chang2	zhang3	keep	wrong split: 第一次+长沙会战
+年长	长	chang2	zhang3	keep	wrong split: 2011年+长洲区
+长相	长	chang2	zhang3	keep	长相思: chang2
+长相	相	xiang1	xiang4	keep	长相思: xiang1
+歌仔戏	仔	zai3	zi3	keep	gezaixi
+卡子	卡	ka3	qia3	keep	浪卡子县: ka3
+空地	空	kong1	kong4	keep	空地导弹: kongdi
+兴会	兴	xing1	xing4	keep	华兴会: xing1
+公差	差	cha1	chai1	keep	tolerance: gongcha
+转台	转	zhuan3	zhuan4	keep	旋转台: zhuan3
+喷发	发	fa4	fa1	keep	wrong split: 喷+发胶
+中将	将	jiang1	jiang4	keep	wrong split: 水中+将
+不当	当	dang1	dang4	keep	classical budang
+人为	为	wei4	wei2	keep	人人为我, 人为财死: wei4
+当成	当	dang1	dang4	keep	mixed (也当成功)
+下调	调	diao4	tiao2	keep	mixed
+华山	华	hua2	hua4	keep	九华山: hua2
+大王	大	dai4	da4	keep	dawang and daiwang both exist
+色子	色	se4	shai3	keep	玻色子: se4
+中都	都	dou1	du1	keep	wrong split: 比赛中+都
+在行	行	xing2	hang2	keep	wrong split: 在+行政法
+外行	行	xing2	hang2	keep	wrong split: 系外+行星
+丽人	丽	li2	li4	keep	高句丽人: li2
+对调	调	tiao2	diao4	keep	wrong split: 对+调味品
+国乐	乐	le4	yue4	keep	wrong split: 中国+乐施会, 韩国+乐天
+苏打	打	da3	da2	keep	苏打绿 (band)
+校官	校	jiao4	xiao4	keep	检校官: jiao4
+人参	参	can1	shen1	keep	wrong split: 遣人+参审
+改正	正	zheng1	zheng4	keep	改正朔: zheng1
+出行	行	hang2	xing2	keep	汇出行: hang2
+模具	模	mo2	mu2	keep	wrong split: 拉丝模+具有
+相称	称	cheng1	chen4	keep	classical 相称赏
+对应	应	ying1	ying4	keep	wrong split: 对+应收账款
+不禁	禁	jin4	jin1	keep	不禁止: jin4
+干白	干	gan4	gan1	keep	箭干白 (plant), unsure
+口角	角	jue2	jiao3	keep	depends on context
+呼号	号	hao4	hao2	keep	depends on context
+当日	当	dang4	dang1	keep	both readings exist
+作乐	乐	yue4	le4	keep	depends on context
+好事	好	hao4	hao3	keep	depends on context
+正旦	正	zheng4	zheng1	keep	depends on context
+大都	都	dou1	du1	keep	depends on context
+结果	结	jie1	jie2	keep	depends on context
+当夜	当	dang4	dang1	keep	depends on context
+外传	传	chuan2	zhuan4	keep	depends on context
+抽空	空	kong1	kong4	keep	depends on context
+交恶	恶	e4	wu4	keep	few, mixed
+闷气	闷	men4	men1	keep	depends on context
+倾倒	倒	dao4	dao3	keep	depends on context
+悉数	数	shu3	shu4	keep	both readings exist
+劈柴	劈	pi1	pi3	keep	depends on context
+扒拉	扒	pa2	ba1	keep	depends on context
+丧家	丧	sang4	sang1	keep	丧家之犬: sang4
+重码	重	chong2	zhong4	keep	chongma
+复种	种	zhong4	zhong3	keep	fuzhong
+山难	难	nan4	nan2	keep	shannan
+正当	当	dang4	dang1	keep	depends on context
+切牙	切	qie1	qie4	keep	unsure
+露头	露	lu4	lou4	keep	depends on context
+杆子	杆	gan3	gan1	keep	枪杆子: gan3
+面糊	糊	hu2	hu4	keep	unsure
+薄地	薄	bo2	bao2	keep	Buddhist term, unsure
+哈巴	哈	ha4	ha1	keep	both wrong (ha3)
+大麻哈鱼	哈	ha3	ha1	keep	ha3

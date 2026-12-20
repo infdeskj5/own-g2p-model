@@ -18,7 +18,10 @@ on:
         description: "Encoder revision (commit); main = latest"
         default: "0aa0527ff4170f29e1dfd3eb6ef60dc67e1bf75c"
       epochs:
-        default: "3"
+        default: "2"
+      cap:
+        description: "CVTE-Poly sentences kept per (character, reading), see g2p/prepare.py"
+        default: "2000"
       release_tag:
         default: "own-g2p-v1"
       max_rounds:
@@ -73,7 +76,7 @@ jobs:
           path: build/sources
           key: sources-v1
       - name: Build the data
-        run: python -m g2p.prepare
+        run: python -m g2p.prepare --cap "${{ inputs.cap }}" && head -12 build/data/stats.md
       - name: Load the checkpoint of run ${{ inputs.resume_run }}
         if: inputs.resume_run != ''
         uses: actions/download-artifact@v4
@@ -105,7 +108,7 @@ jobs:
             exit 0
           fi
           gh workflow run train.yml --ref "${{ github.ref_name }}" -f mode=full -f encoder="${{ inputs.encoder }}" \
-            -f revision="${{ inputs.revision }}" -f epochs="${{ inputs.epochs }}" -f release_tag="${{ inputs.release_tag }}" \
+            -f revision="${{ inputs.revision }}" -f epochs="${{ inputs.epochs }}" -f cap="${{ inputs.cap }}" -f release_tag="${{ inputs.release_tag }}" \
             -f max_rounds="${{ inputs.max_rounds }}" -f resume_run="${{ github.run_id }}" -f round="$next" -f commit="$COMMIT"
           echo "Round $next started." >> "$GITHUB_STEP_SUMMARY"
       - name: Export and score
