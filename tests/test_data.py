@@ -51,9 +51,10 @@ def test_patterns(tmp_path, monkeypatch):
 
 def test_repo_corrections_parse():
     from g2p.prepare import CORR, tsv
-    for f in CORR.glob("*.tsv"):
+    for f in CORR.glob("items*.tsv"):
         for row in tsv(f):
-            if "pattern" in row:
-                assert re.compile(row["pattern"]).groups == 1, row
-            else:
-                assert row["text"][int(row["index"])] == row["char"], row
+            assert row["text"][int(row["index"])] == row["char"], row
+    for row in tsv(CORR / "patterns.tsv"):
+        assert re.compile(row["pattern"]).groups == 1, row
+    for row in tsv(CORR / "audit_decisions.tsv"):
+        assert row["char"] in row["word"] and row["decision"] in ("fix", "keep"), row
