@@ -28,3 +28,14 @@ Labels that both pypinyin and pinyin-pro (+ "modern" dictionary) contradict, bef
 
 - **`mine-run50735271419.zip`**. Smoke run, 300 sentences per file.
 - **`mine-run50735478718.zip`**. Full run with own-g2p-v1 on the cap-6000 data: 869 test errors, 4,238 training/dev flags in 1,293 groups. Reviewed into `data/corrections/items_tests_review.tsv` and `items_mined.tsv`.
+
+## Data build after the v1 error review (workflow "Build data and audit labels", `data.yml`)
+
+- **`data-run50739879643.zip`**. `build/data` with cap 6000 and 6,589 corrections (2,027 from `items_mined.tsv`, 326 from `items_tests_review.tsv`, 3,283 from `items_audit.tsv`, 953 from `items_aishell3_test.tsv`). Built only to check that every correction applies.
+
+## Training checkpoints of own-g2p-v1 (workflow "Train, export and release", `train.yml`)
+
+`build/train` at the end of each training round: `state.pt` (weights, optimizer and schedule, to resume), `best.pt` (best dev weights), `config.json`, `vocab.txt`, `labels.txt`, `readings.json`. The finished model is in the `own-g2p-v1` release; these are kept only to resume or fine-tune from v1.
+
+- **`checkpoint-run50579303804.zip`** (about 476 MB). Round 1 of own-g2p-v1 (hfl/rbt3, cap 2000, 2 epochs): stopped at step 15,948 of 27,114, dev 97.95%.
+- **`checkpoint-run50606089584.zip`** (about 476 MB). Round 2, training finished: step 27,114, best dev 98.54%.
