@@ -46,6 +46,17 @@ class G2P:
 
     def readings_of(self, texts):
         """One list per text: the reading of each character (None for characters not in readings.json)."""
+        return self._run(texts, lambda c, cols, z: self.labels[cols[int(np.argmax(z[cols]))]])
+
+    def probabilities_of(self, texts):
+        """One dict per text: {position of a polyphone: {reading: probability}} (softmax over its readings)."""
+        def soft(c, cols, z):
+            e = np.exp(z[cols] - z[cols].max())
+            return dict(zip(self.readings[c], (e / e.sum()).tolist()))
+        out = self._run(texts, soft)
+        return [{i: p for i, p in enumerate(row) if isinstance(p, dict)} for row in out]
+
+    def _run(self, texts, pick):
         pieces = []  # (text index, offset, piece)
         for k, t in enumerate(texts):
             for s in range(0, max(1, len(t)), MAX_CHARS):
@@ -66,8 +77,7 @@ class G2P:
                     if len(r) == 1:
                         out[k][s + j] = r[0]
                     else:
-                        cols = self.columns[c]
-                        out[k][s + j] = self.labels[cols[int(np.argmax(lg[row[id(g)], j + 1, cols]))]]
+                        out[k][s + j] = pick(c, self.columns[c], lg[row[id(g)], j + 1])
         return out
 
     def __call__(self, text):
