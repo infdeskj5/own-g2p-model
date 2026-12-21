@@ -23,6 +23,15 @@ Indexes count characters from 0. Readings use numbered tones, `v` for ü (`lv4`)
   sentence (分子 fen1/fen4, 教会, 公差), or the word split was wrong (湖南省+长沙 is not 省长, 对+应收账款).
   Groups under 6 labels and the single-character groups (37,875 labels, mostly names and literary readings
   that the dictionaries miss: 皇都 du1, 什邡 shi2, 朴 piao2) were not reviewed yet.
+- `items_tests_review.tsv` (327 rows, 2026-12-21): every test error of own-g2p-v1 (AISHELL-3 "everyday",
+  CPP test, CVTE held out) checked against the dictionary; these are the golds that were wrong (类似 shì,
+  口角 jiǎo, 会稽 huì, 碑帖 tiě, 长得 dé...) or that admit two readings (surnames 纪 宁, 当天, 露出, optional
+  neutral tones), written `a/b`. Only errors were checked, so the benchmark can still hold wrong golds that
+  the model happens to match.
+- `items_mined.tsv` (2,028 rows, 2026-12-21): training and dev labels that own-g2p-v1 contradicted
+  (`g2p/mine.py`, workflow `mine.yml`), reviewed by group and by item. Most are AISHELL-3 transcript habits
+  (照片 piān, 与 yú, 的 dí, 了 liǎo) and CVTE-Poly errors (发 fā for hair, 曲度 qǔ, 长乐老 yuè, 一刹那 shā).
+  Rejected flags (the model was wrong, mostly literary readings and names) are not listed.
 - `patterns.tsv` and further `items_*.tsv`: from the audit workflow (`audit` job of `data.yml`), which
   lists every label that both pypinyin and pinyin-pro contradict inside a dictionary word, grouped by
   word. Each group is checked against a dictionary before it becomes a rule.

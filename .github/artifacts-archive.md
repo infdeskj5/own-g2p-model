@@ -21,3 +21,10 @@ Labels that both pypinyin and pinyin-pro (+ "modern" dictionary) contradict, bef
 ## Training smoke test (workflow "Train, export and release", `train.yml`)
 
 - **`smoke-pack-run50577636667.zip`** (about 250 MB). `build/release` of a smoke run: 3,000 training sentences, one epoch, so the scores mean nothing. It holds a full pack (`model.onnx`, `model.int8.onnx`, `vocab.txt`, `labels.txt`, `readings.json`, `manifest.json`), both zips and `report.md`. It shows the pipeline works end to end: ONNX fp32 equal to PyTorch, int8 model 28.7 MB.
+
+## Model-based label mining (workflow "Mine label errors with a trained model", `mine.yml`)
+
+`build/mine` of `python -m g2p.mine`: `tests.tsv` (every test error of the pack, with pinyin-pro and pypinyin readings), `train.tsv` (training and dev labels the model gives less than 0.2), `clusters.tsv` (the same grouped by word) and `summary.md`.
+
+- **`mine-run50735271419.zip`**. Smoke run, 300 sentences per file.
+- **`mine-run50735478718.zip`**. Full run with own-g2p-v1 on the cap-6000 data: 869 test errors, 4,238 training/dev flags in 1,293 groups. Reviewed into `data/corrections/items_tests_review.tsv` and `items_mined.tsv`.
