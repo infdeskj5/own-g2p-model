@@ -3,3 +3,23 @@
 # only: an id prefix (cpp, cvte, aishell3) to limit the rule to one source, or * for all.
 # Add a rule only after checking its matches in the audit report (audit/clusters.tsv) against a dictionary.
 pattern	new	only	note
+(大)城	da4	*	大城市, 大城县: dà (CVTE has dài in 38 sentences; the model then read 大城市 dài)
+照(片)	pian4	*	照片 zhàopiàn (审音表: piān only in 儿化); AISHELL-3 writes piān 65 times
+(?:恐怖|警匪|贺岁|喜剧|动作|科幻|爱情|战争|纪录|献礼|武侠|文艺|功夫|拍)(片)	pian4	*	film genres, 拍片: piàn
+(片)[头尾]	pian4	*	片头 片尾 piàn
+(说)服	shuo1	*	说服 shuōfú (审音表 2016)
+(?<![类相近疑酷貌恰形神好])(似)的	shi4	*	似的 shìde; 类似的 相似的... keep sì
+记(得)	de5	*	记得 jì·de
+(切)换	qie1	*	切换 qiēhuàn
+(角)逐	jue2	*	角逐 juézhú
+红(角)儿	jue2	*	红角儿 hóngjuér
+苏(打)	da2	*	苏打 sūdá
+(将)军(?!衔)	jiang1	*	将军 jiāngjūn; 中将军衔 = 中将+军衔 left alone
+(冠)县	guan4	*	冠县 Guànxiàn (Shandong)
+偏(好)	hao4	*	偏好 piānhào
+风(靡)	mi3	*	风靡 fēngmǐ
+(?<!口)(供)(?:求|暖|热|电|水|气|图|货|销|给|应)	gong1	*	供求 供暖 供电 供图 供应...: gōng (AISHELL-3 writes gòng)
+可(供)	gong1	*	可供 kěgōng
+连(杆)	gan3	*	连杆 liángǎn
+予取(予)求	yu2	*	予取予求 yúqǔ-yúqiú
+(予)取予求	yu2	*	予取予求 yúqǔ-yúqiú

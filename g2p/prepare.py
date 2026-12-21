@@ -198,6 +198,8 @@ def main():
     ap.add_argument("--out", default="build/data")
     ap.add_argument("--cap", type=int, default=6000,
                     help="CVTE-Poly training sentences are kept while one of their (character, reading) pairs has fewer labels than this")
+    ap.add_argument("--boost", default=str(ROOT / "data" / "boost.tsv"),
+                    help="char<TAB>cap: a higher cap for characters the model still gets wrong (empty = none)")
     ap.add_argument("--no-cvte", action="store_true")
     ap.add_argument("--no-aishell", action="store_true")
     a = ap.parse_args()
@@ -283,6 +285,7 @@ def main():
                     conflicts.append((r["text"], i, m["labels"][i], p, m["id"], r["id"]))
                     m["bad"].add(i)
                 m["labels"][i] = p
+    boost = {r["char"]: int(r["cap"]) for r in tsv(Path(a.boost))} if a.boost and Path(a.boost).exists() else {}
     pair_count, train, capped = Counter(), [], 0
     cvte_rows = []
     for m in merged.values():
@@ -298,7 +301,7 @@ def main():
     random.Random(1313).shuffle(cvte_rows)
     for r in cvte_rows:
         pairs = [(r["text"][i], p) for i, p in r["labels"]]
-        if any(pair_count[x] < a.cap for x in pairs):
+        if any(pair_count[x] < boost.get(x[0], a.cap) for x in pairs):
             train.append(r)
             pair_count.update(pairs)
         else:
@@ -333,7 +336,7 @@ def main():
         L.append(f"| {name} | {len(v)} | {sum(len(r['labels']) for r in v)} |")
     src = Counter(r["id"].split("/")[0] for r in train)
     L += ["", f"Training sentences by source: {dict(src)}. CVTE-Poly sentences left out by the cap of {a.cap} per "
-          f"(character, reading): {capped}. Position conflicts between sources (dropped): {len(conflicts)}.", "",
+          f"(character, reading): {capped} ({len(boost)} characters with a higher cap, data/boost.tsv). Position conflicts between sources (dropped): {len(conflicts)}.", "",
           f"Corrections applied: {len(corr.log)} ({dict(by)}). Labels dropped as unclear after a sandhi: {dict(dropped_sandhi)}.", ""]
     stale = corr.unused()
     if stale:

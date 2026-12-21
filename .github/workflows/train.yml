@@ -13,20 +13,20 @@ on:
         default: smoke
       encoder:
         description: "Hugging Face encoder (hfl/rbt3 small, hfl/rbt6 medium, hfl/chinese-roberta-wwm-ext base)"
-        default: "hfl/rbt3"
+        default: "hfl/rbt6"
       revision:
         description: "Encoder revision (commit); main = latest"
-        default: "0aa0527ff4170f29e1dfd3eb6ef60dc67e1bf75c"
+        default: "460e5cea82f393f75495db07da8055a957b53a2c"
       epochs:
-        default: "2"
+        default: "3"
       cap:
-        description: "CVTE-Poly sentences kept per (character, reading), see g2p/prepare.py"
-        default: "2000"
+        description: "CVTE-Poly sentences kept per (character, reading), see g2p/prepare.py (data/boost.tsv raises it for some characters)"
+        default: "6000"
       release_tag:
-        default: "own-g2p-v1"
+        default: "own-g2p-v2"
       max_rounds:
         description: "Runs at most (each up to ~5h30)"
-        default: "4"
+        default: "12"
       resume_run:
         description: "Internal: run id whose checkpoint to continue (empty = start)"
         default: ""
