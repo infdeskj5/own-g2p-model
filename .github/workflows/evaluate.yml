@@ -41,6 +41,7 @@ jobs:
         run: |
           set -euo pipefail
           for tag in ${{ inputs.release_tags }}; do
+            mkdir -p "build/pack/$tag"
             gh release download "$tag" -p 'own-g2p-*.zip' -D "build/zips/$tag"
             for z in build/zips/$tag/*.zip; do unzip -o -q "$z" -d "build/pack/$tag"; done
             for m in model.onnx model.int8.onnx; do
