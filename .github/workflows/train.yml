@@ -103,12 +103,14 @@ jobs:
           ls -la build/init
       - name: Train (smoke)
         if: inputs.mode == 'smoke'
-        run: python -m g2p.train --encoder "${{ inputs.encoder }}" --revision "${{ inputs.revision }}" --limit 3000 --epochs 1 --eval-every 40 --dev-limit 300 \
-          --lr "${{ inputs.lr }}" --head-lr "${{ inputs.head_lr }}" $([ -d build/init ] && echo --init build/init)
+        run: |
+          python -m g2p.train --encoder "${{ inputs.encoder }}" --revision "${{ inputs.revision }}" --limit 3000 --epochs 1 --eval-every 40 --dev-limit 300 \
+            --lr "${{ inputs.lr }}" --head-lr "${{ inputs.head_lr }}" $([ -d build/init ] && echo --init build/init)
       - name: Train (round ${{ inputs.round }})
         if: inputs.mode == 'full'
-        run: python -m g2p.train --encoder "${{ inputs.encoder }}" --revision "${{ inputs.revision }}" --epochs "${{ inputs.epochs }}" --minutes 300 \
-          --lr "${{ inputs.lr }}" --head-lr "${{ inputs.head_lr }}" $([ -d build/init ] && echo --init build/init)
+        run: |
+          python -m g2p.train --encoder "${{ inputs.encoder }}" --revision "${{ inputs.revision }}" --epochs "${{ inputs.epochs }}" --minutes 300 \
+            --lr "${{ inputs.lr }}" --head-lr "${{ inputs.head_lr }}" $([ -d build/init ] && echo --init build/init)
       - uses: actions/upload-artifact@v4
         if: inputs.mode == 'full'
         with:
