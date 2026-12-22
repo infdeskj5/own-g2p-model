@@ -1,0 +1,39 @@
+# Test-set golds re-checked after own-g2p-v2 (2026-12-22): the v2 test errors not already reviewed after v1
+# (g2p/mine.py, run 50968243390), compared with Xiandai Hanyu Cidian 7th ed.; rows are the golds that were wrong.
+# a/b = both accepted. The other errors are the model's.
+text	index	char	old	new	note
+《文选·李康》：“文薄之弊	10	薄	bao2	bo2	test_cvte cvte/554190
+一个人在太空待了那么久	6	待	dai4	dai1	test_everyday aishell3/test/SSB07490265.wav
+一天得专门有个人负责挑水	2	得	de2	dei3	test_everyday aishell3/test/SSB12040388.wav
+万载千秋亨太平	1	载	zai4	zai3	test_cvte cvte/156385
+上海版贝爷生吃虫是为节目看点蚯蚓最难吃	9	为	wei4	wei2/wei4	test_everyday aishell3/test/SSB12160169.wav
+仅北京四个项目在双十一当天就贡献了五点七七亿元	11	当	dang4	dang1/dang4	test_everyday aishell3/test/SSB18720003.wav
+使得产能能够满足更多的消费电子市场的需求	1	得	de5	de2/de5	test_everyday aishell3/test/SSB10080092.wav
+公共二里甸子村党支部委员会	5	子	zi3	zi5	test_everyday aishell3/test/SSB14520406.wav
+前藏由以达赖喇嘛为首的前藏噶厦地方政府管理；后藏由以班禅·额尔德尼为首的后藏朗玛岗（内务处之意	37	藏	cang2	zang4	test_cvte cvte/437238
+南海子郊野公园南门	2	子	zi3	zi3/zi5	test_everyday aishell3/test/SSB07360472.wav
+土雷内的百余颗钢珠子弹四处弹射	9	子	zi5	zi3	test_everyday aishell3/test/SSB13650359.wav
+圭，白玉为之，长尺二寸，剡其上，下以黄绮约之，上刻山形四。	12	剡	shan4	yan3	test_cpp cpp/test/10189
+大地由隔塞而开辟之理	4	塞	sai1	se4	test_cvte cvte/312557
+孙子兵法与叱咤风云	1	子	zi5	zi3	test_everyday aishell3/test/SSB11870410.wav
+完全没想到紫霞仙子会成为大家心中的女神	8	子	zi5	zi3	test_everyday aishell3/test/SSB10500050.wav
+岂愿固有干触	4	干	gan4	gan1	test_cvte cvte/275039
+往往颇有差舛	4	差	cha4	cha1	test_cvte cvte/184616
+我就喜欢你这儿人多	6	儿	er5	er2/er5	test_everyday aishell3/test/SSB18060077.wav
+是吗所以威廉打得不错啰	10	啰	luo1	luo5	test_everyday aishell3/test/SSB19180044.wav
+朱温想登上皇位，蒋玄晖、宰相柳璨认为应该仿效汉魏以来的规矩，先封大国，加九锡，然后受禅。	42	禅	chan2	shan4	test_cpp cpp/test/5052
+池水正中堆有一座假山，是为渐台。	13	渐	jian4	jian1/jian4	test_cpp cpp/test/2836
+沟通在线网吧	5	吧	ba5	ba1	test_everyday aishell3/test/SSB10010194.wav
+没人能回得了家	4	得	de2	de5	test_everyday aishell3/test/SSB13200218.wav
+甘井子区甘井子的小学有什么	2	子	zi3	zi3/zi5	test_everyday aishell3/test/SSB08510488.wav
+男子将链子挂到狗笼上	1	子	zi5	zi3	test_everyday aishell3/test/SSB11610042.wav
+科教片电影有什么	2	片	pian1	pian4	test_everyday aishell3/test/SSB07490300.wav
+精装难兄难弟	2	难	nan4	nan2/nan4	test_everyday aishell3/test/SSB13850289.wav
+胡子蟾头部扁而宽	1	子	zi3	zi5	test_cvte cvte/355701
+要不你到那里边将就一下吧	6	边	bian1	bian1/bian5	test_everyday aishell3/test/SSB07170346.wav
+谁知当天下午在配合食药所调查取证后	2	当	dang1	dang1/dang4	test_everyday aishell3/test/SSB19020340.wav
+谓之太冲	3	冲	chong4	chong1	test_cvte cvte/499462
+那你觉得我能躲得了他们吗	8	了	le5	liao3	test_everyday aishell3/test/SSB07110086.wav
+那马跑得精疲力尽	3	得	de2	de5	test_everyday aishell3/test/SSB12150175.wav
+露面抛头	0	露	lu4	lou4	test_cvte cvte/604553
+顺子的歌	1	子	zi3	zi3/zi5	test_everyday aishell3/test/SSB17450114.wav

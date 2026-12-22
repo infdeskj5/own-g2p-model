@@ -23,3 +23,12 @@ pattern	new	only	note
 连(杆)	gan3	*	连杆 liángǎn
 予取(予)求	yu2	*	予取予求 yúqǔ-yúqiú
 (予)取予求	yu2	*	予取予求 yúqǔ-yúqiú
+(?<![堵阻闭梗搪茅栓淤])(塞)(?=[尔斯拉纳琳浦内维舌班克俄特])	sai4	*	transliterations 塞尔维亚 布鲁塞尔 斯科塞斯 塞浦路斯 塞纳 埃塞俄比亚: sài (AISHELL-3 writes sāi about half the time)
+(冠)军	guan4	*	冠军 guànjūn
+(?:夺|争|连|卫|摘)(冠)	guan4	*	夺冠 争冠 四连冠 卫冠 摘冠: guàn (AISHELL-3 writes guān)
+(?:卢|陈|许|徐|李)(冠)(?:廷|希|杰|文|英|华|丰)	guan4	*	卢冠廷 陈冠希 许冠杰 许冠文 徐冠华 李冠丰: guàn
+(任)(?:贤齐|志强|启鑫|丘|弼时|达华|正非|嘉伦|家萱|素汐)	ren2	*	surname Rén, 任丘 Rénqiū
+(朝)阳(?:区|公园|群众|市|县|门|路|医院|大悦城)	chao2	*	朝阳区 朝阳公园 朝阳市...: Cháoyáng (AISHELL-3 writes zhāo 16 times)
+(?<![中京繁才年韶芳])(华)山	hua4	*	华山 Huàshān; 中华山水 京华山庄 left alone
+文(华)	hua2	*	文华 wénhuá (文华东方, 文华大酒店)
+德(华)	hua2	*	刘德华 Déhuá

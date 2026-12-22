@@ -45,3 +45,7 @@ Labels that both pypinyin and pinyin-pro (+ "modern" dictionary) contradict, bef
 Same contents as the v1 checkpoints. Only the last round is kept: the checkpoints of rounds 1 to 3 (runs 50742629998, 50790315993, 50846709401) were deleted, since the last one holds the finished training. Kept to fine-tune from v2 (for example on corrected labels) without training rbt6 again from the start.
 
 - **`checkpoint-run50904222966.zip`** (about 823 MB). Round 4 of own-g2p-v2 (hfl/rbt6 rev 460e5cea, cap 6000 + `data/boost.tsv`, 3 epochs), training finished: step 65,253, best dev 98.99% (step 48,000).
+
+## Model-based label mining with own-g2p-v2 (workflow "Mine label errors with a trained model", `mine.yml`)
+
+- **`mine-run50968243390.zip`**. Full run with own-g2p-v2 on the cap-6000 data: 515 test errors, 1,845 training/dev flags. The ones the v1 review had not seen were reviewed into `data/corrections/items_tests_review_v2.tsv` and `items_mined_v2.tsv`.

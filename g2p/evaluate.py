@@ -21,7 +21,7 @@ from .infer import G2P
 TESTS = {"test_everyday": "Everyday (AISHELL-3 test, corrected)", "test_cpp": "CPP test", "test_cvte": "CVTE-Poly held out"}
 # Same test set and gold (Transliteration study, 2026-12-17): g2pW v3 run on every occurrence.
 REFERENCE = {"test_everyday": {"g2pW v3 (pinyin-mnn g2pw-model-v3), CPP polyphones, on the gold before the 2026-12-21 review": 98.38,
-                               "own-g2p-v1 (rbt3) re-scored on the reviewed gold, CPP polyphones": 98.98}}
+                               "own-g2p-v2 (rbt6), CPP polyphones, on the gold before the 2026-12-22 review (same gold: own-g2p-v1 98.97)": 98.92}}
 
 
 def right(p, gold, lenient):

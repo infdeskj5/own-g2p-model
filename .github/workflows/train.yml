@@ -19,6 +19,15 @@ on:
         default: "460e5cea82f393f75495db07da8055a957b53a2c"
       epochs:
         default: "3"
+      lr:
+        description: "Encoder learning rate"
+        default: "5e-5"
+      head_lr:
+        description: "Head learning rate"
+        default: "1e-3"
+      init_checkpoint:
+        description: "Fine-tune instead of starting from the encoder: <release tag>/<checkpoint zip> (build/train of a finished training)"
+        default: ""
       cap:
         description: "CVTE-Poly sentences kept per (character, reading), see g2p/prepare.py (data/boost.tsv raises it for some characters)"
         default: "6000"
@@ -85,12 +94,21 @@ jobs:
           path: build/train
           run-id: ${{ inputs.resume_run }}
           github-token: ${{ github.token }}
+      - name: Load the model to fine-tune
+        if: inputs.resume_run == '' && inputs.init_checkpoint != ''
+        run: |
+          init="${{ inputs.init_checkpoint }}"
+          gh release download "${init%%/*}" -p "${init#*/}" -D build/zips
+          unzip -q "build/zips/${init#*/}" -d build/init
+          ls -la build/init
       - name: Train (smoke)
         if: inputs.mode == 'smoke'
-        run: python -m g2p.train --encoder "${{ inputs.encoder }}" --revision "${{ inputs.revision }}" --limit 3000 --epochs 1 --eval-every 40 --dev-limit 300
+        run: python -m g2p.train --encoder "${{ inputs.encoder }}" --revision "${{ inputs.revision }}" --limit 3000 --epochs 1 --eval-every 40 --dev-limit 300 \
+          --lr "${{ inputs.lr }}" --head-lr "${{ inputs.head_lr }}" $([ -d build/init ] && echo --init build/init)
       - name: Train (round ${{ inputs.round }})
         if: inputs.mode == 'full'
-        run: python -m g2p.train --encoder "${{ inputs.encoder }}" --revision "${{ inputs.revision }}" --epochs "${{ inputs.epochs }}" --minutes 300
+        run: python -m g2p.train --encoder "${{ inputs.encoder }}" --revision "${{ inputs.revision }}" --epochs "${{ inputs.epochs }}" --minutes 300 \
+          --lr "${{ inputs.lr }}" --head-lr "${{ inputs.head_lr }}" $([ -d build/init ] && echo --init build/init)
       - uses: actions/upload-artifact@v4
         if: inputs.mode == 'full'
         with:
@@ -108,7 +126,7 @@ jobs:
             exit 0
           fi
           gh workflow run train.yml --ref "${{ github.ref_name }}" -f mode=full -f encoder="${{ inputs.encoder }}" \
-            -f revision="${{ inputs.revision }}" -f epochs="${{ inputs.epochs }}" -f cap="${{ inputs.cap }}" -f release_tag="${{ inputs.release_tag }}" \
+            -f revision="${{ inputs.revision }}" -f epochs="${{ inputs.epochs }}" -f lr="${{ inputs.lr }}" -f head_lr="${{ inputs.head_lr }}" -f cap="${{ inputs.cap }}" -f release_tag="${{ inputs.release_tag }}" \
             -f max_rounds="${{ inputs.max_rounds }}" -f resume_run="${{ github.run_id }}" -f round="$next" -f commit="$COMMIT"
           echo "Round $next started." >> "$GITHUB_STEP_SUMMARY"
       - name: Export and score

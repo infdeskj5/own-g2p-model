@@ -9,6 +9,9 @@ saves its state, so a later run (a later GitHub job) continues where it stopped.
   build/train/best.pt       weights with the best dev accuracy so far
   build/train/done          written when the last step is reached
 
+--init <folder of an earlier build/train> starts from that model's best.pt (fine-tuning, with a new
+schedule) instead of from the encoder; its vocabulary and labels are kept. Ignored when state.pt exists.
+
 Works on CPU (GitHub runners) and on a CUDA GPU (Kaggle, Colab) without changes.
 """
 
@@ -73,6 +76,7 @@ def main():
     ap.add_argument("--eval-every", type=int, default=3000, help="steps between dev evaluations")
     ap.add_argument("--dev-limit", type=int, default=6000, help="dev sentences used to pick the checkpoint")
     ap.add_argument("--limit", type=int, default=0, help="first N training sentences only (smoke test)")
+    ap.add_argument("--init", default="", help="build/train folder of a trained model to fine-tune")
     a = ap.parse_args()
     started = time.time()
     work = Path(a.work)
@@ -93,6 +97,22 @@ def main():
         config = json.loads(cfg_path.read_text(encoding="utf-8"))
         vocab = Vocab.load(work / "vocab.txt")
         model = from_config(config)
+    elif a.init:
+        init = Path(a.init)
+        for f in ("labels.txt", "readings.json"):
+            assert (init / f).read_text(encoding="utf-8") == (Path(a.data) / f).read_text(encoding="utf-8"), \
+                f"{f} of {init} differs from the data's: the heads would not match"
+        config = json.loads((init / "config.json").read_text(encoding="utf-8"))
+        config.update({"epochs": a.epochs, "batch": a.batch, "lr": a.lr, "head_lr": a.head_lr, "limit": a.limit,
+                       "init": str(init)})
+        model = from_config(config)
+        model.load_state_dict(torch.load(init / "best.pt", map_location="cpu", weights_only=True))
+        vocab = Vocab.load(init / "vocab.txt")
+        cfg_path.write_text(json.dumps(config, indent=2), encoding="utf-8")
+        vocab.save(work / "vocab.txt")
+        for f in ("labels.txt", "readings.json"):
+            shutil.copy(Path(a.data) / f, work / f)
+        log(f"fine-tuning {init / 'best.pt'}")
     else:
         seen = Counter(c for r in train_rows for c in r["text"])
         chars = {c for c, n in seen.items() if n >= 3} | labels.poly
@@ -148,6 +168,8 @@ def main():
             torch.save(model.state_dict(), best_path)
         log(f"== step {step}/{total}: dev {acc:.4%}, best {best:.4%}")
 
+    if a.init and step == 0 and not history:
+        evaluate()  # the starting model on this dev: fine-tuning keeps it unless it does better
     model.train()
     run_loss, seen_n, t0 = 0.0, 0, time.time()
     while step < total:

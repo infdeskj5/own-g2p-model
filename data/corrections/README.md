@@ -32,6 +32,11 @@ Indexes count characters from 0. Readings use numbered tones, `v` for ü (`lv4`)
   (`g2p/mine.py`, workflow `mine.yml`), reviewed by group and by item. Most are AISHELL-3 transcript habits
   (照片 piān, 与 yú, 的 dí, 了 liǎo) and CVTE-Poly errors (发 fā for hair, 曲度 qǔ, 长乐老 yuè, 一刹那 shā).
   Rejected flags (the model was wrong, mostly literary readings and names) are not listed.
+- `items_tests_review_v2.tsv` (35 rows) and `items_mined_v2.tsv` (609 rows, 2026-12-22): the same review with
+  own-g2p-v2 (mine run 50968243390), limited to the flags the v1 review had not seen (躲得了 liǎo, 受禅 shàn,
+  抛头露面 lòu, 华为 wéi, 分拆 fēn, 宿 xiù for lunar mansions, 男子 zǐ...).
+- `patterns.tsv` rules of 2026-12-22 for names and transliterations, where AISHELL-3 is inconsistent:
+  塞尔维亚/布鲁塞尔 sài, 冠军/夺冠/卢冠廷 guàn, 任贤齐/任丘 rén, 朝阳区 cháo, 华山 huà, 刘德华 huá.
 - `patterns.tsv` and further `items_*.tsv`: from the audit workflow (`audit` job of `data.yml`), which
   lists every label that both pypinyin and pinyin-pro contradict inside a dictionary word, grouped by
   word. Each group is checked against a dictionary before it becomes a rule.
