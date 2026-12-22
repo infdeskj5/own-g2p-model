@@ -1,0 +1,65 @@
+name: Export and score a checkpoint
+
+# Exports the `checkpoint` artifact of a training run to ONNX and scores it on the tests of this commit
+# (g2p/export.py), with its best dev weights (best.pt) or with its last weights (state.pt). Result: the job
+# summary and a short-lived `checkpoint-pack` artifact. Publishes nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Training run whose checkpoint artifact to use"
+        required: true
+      weights:
+        type: choice
+        options: [last, best]
+        default: last
+
+permissions:
+  contents: read
+  actions: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  score:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-train.txt
+      - name: Install
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
+          python -m pip install -r requirements-train.txt
+      - uses: actions/cache@v4
+        with:
+          path: build/sources
+          key: sources-v1
+      - name: Build the data
+        run: python -m g2p.prepare && head -12 build/data/stats.md
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: checkpoint
+          path: build/train
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Use the last weights
+        if: inputs.weights == 'last'
+        run: |
+          python -c "import torch; s = torch.load('build/train/state.pt', map_location='cpu', weights_only=True); print('step', s['step'], 'of', s['total']); torch.save(s['model'], 'build/train/best.pt')"
+      - name: Export and score
+        run: python -m g2p.export
+      - run: cat build/release/report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: checkpoint-pack
+          path: build/release
+          retention-days: 3
