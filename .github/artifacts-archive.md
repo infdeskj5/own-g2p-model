@@ -49,3 +49,9 @@ Same contents as the v1 checkpoints. Only the last round is kept: the checkpoint
 ## Model-based label mining with own-g2p-v2 (workflow "Mine label errors with a trained model", `mine.yml`)
 
 - **`mine-run50968243390.zip`**. Full run with own-g2p-v2 on the cap-6000 data: 515 test errors, 1,845 training/dev flags. The ones the v1 review had not seen were reviewed into `data/corrections/items_tests_review_v2.tsv` and `items_mined_v2.tsv`.
+
+## Training checkpoint of own-g2p-v3 (workflow "Train, export and release", `train.yml`)
+
+Fine-tuning of own-g2p-v2 (`init_checkpoint` = `checkpoint-run50904222966.zip`, 1 epoch, lr 2e-5, head lr 2e-4) on the data with the corrections of 2026-12-22. Only the last round is kept (round 1, run 50983295900, was deleted). The `own-g2p-v3` release is the last weights of this checkpoint (`state.pt`), not `best.pt` (`best.pt` = the unchanged v2 weights, the step-0 dev score was never beaten).
+
+- **`checkpoint-run51037537644.zip`** (about 823 MB). Round 2, training finished: step 21,753 of 21,753.
