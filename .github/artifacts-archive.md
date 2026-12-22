@@ -39,3 +39,9 @@ Labels that both pypinyin and pinyin-pro (+ "modern" dictionary) contradict, bef
 
 - **`checkpoint-run50579303804.zip`** (about 476 MB). Round 1 of own-g2p-v1 (hfl/rbt3, cap 2000, 2 epochs): stopped at step 15,948 of 27,114, dev 97.95%.
 - **`checkpoint-run50606089584.zip`** (about 476 MB). Round 2, training finished: step 27,114, best dev 98.54%.
+
+## Training checkpoint of own-g2p-v2 (workflow "Train, export and release", `train.yml`)
+
+Same contents as the v1 checkpoints. Only the last round is kept: the checkpoints of rounds 1 to 3 (runs 50742629998, 50790315993, 50846709401) were deleted, since the last one holds the finished training. Kept to fine-tune from v2 (for example on corrected labels) without training rbt6 again from the start.
+
+- **`checkpoint-run50904222966.zip`** (about 823 MB). Round 4 of own-g2p-v2 (hfl/rbt6 rev 460e5cea, cap 6000 + `data/boost.tsv`, 3 epochs), training finished: step 65,253, best dev 98.99% (step 48,000).

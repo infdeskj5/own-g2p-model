@@ -1,0 +1,50 @@
+name: Score released packs
+
+# Scores the packs of one or more releases on the test files of the current commit (g2p/evaluate.py),
+# so that models trained on different data are compared on the same gold. Result: the job summary.
+on:
+  workflow_dispatch:
+    inputs:
+      release_tags:
+        description: "Releases to score, separated by spaces"
+        default: "own-g2p-v1"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: build/sources
+          key: sources-v1
+      - name: Install
+        run: python -m pip install onnxruntime==1.22.0 numpy==2.2.6
+      - name: Build the data
+        run: python -m g2p.prepare && head -12 build/data/stats.md
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      - name: Score
+        run: |
+          set -euo pipefail
+          for tag in ${{ inputs.release_tags }}; do
+            gh release download "$tag" -p 'own-g2p-*.zip' -D "build/zips/$tag"
+            for z in build/zips/$tag/*.zip; do unzip -o -q "$z" -d "build/pack/$tag"; done
+            for m in model.onnx model.int8.onnx; do
+              python -m g2p.evaluate "build/pack/$tag" --model "$m" --out "build/eval-$tag-$m.md"
+              { echo "# $tag: $m"; echo; cat "build/eval-$tag-$m.md"; echo; } >> "$GITHUB_STEP_SUMMARY"
+            done
+          done
