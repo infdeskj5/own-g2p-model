@@ -1,0 +1,87 @@
+name: Average checkpoints and score
+
+# Averages the weights of finished fine-tunings of the same model (g2p/soup.py), scores every input and the average
+# on the whole dev set, then exports and scores the average (g2p/export.py). Result: the job summary and a
+# short-lived `soup-pack` artifact. Publishes nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      assets:
+        description: "Archived checkpoints, <release tag>/<zip>, separated by spaces (the first gives config and vocabulary)"
+        required: true
+      run_ids:
+        description: "Training runs whose checkpoint artifact to add, separated by spaces"
+        default: ""
+      weights:
+        description: "Weights taken from each checkpoint: best, last or both"
+        default: "both"
+
+permissions:
+  contents: read
+  actions: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  soup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-train.txt
+      - name: Install
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
+          python -m pip install -r requirements-train.txt
+      - uses: actions/cache@v4
+        with:
+          path: build/sources
+          key: sources-v1
+      - name: Build the data
+        run: python -m g2p.prepare && head -12 build/data/stats.md
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      - name: Get the checkpoints
+        run: |
+          set -euo pipefail
+          n=0
+          for asset in ${{ inputs.assets }}; do
+            n=$((n + 1)); gh release download "${asset%%/*}" -p "${asset#*/}" -D build/zips
+            unzip -q "build/zips/${asset#*/}" -d "build/ck/$n"; rm "build/zips/${asset#*/}"
+          done
+          for run in ${{ inputs.run_ids }}; do
+            n=$((n + 1)); gh run download "$run" -n checkpoint -D "build/ck/$n"
+          done
+          mkdir -p build/train
+          cp build/ck/1/config.json build/ck/1/vocab.txt build/ck/1/labels.txt build/ck/1/readings.json build/train/
+          touch build/train/done
+          : > weights.txt
+          for d in build/ck/*; do
+            case "${{ inputs.weights }}" in
+              best) echo "$d/best.pt" >> weights.txt ;;
+              last) echo "$d/state.pt" >> weights.txt ;;
+              *) echo "$d/best.pt" >> weights.txt; echo "$d/state.pt" >> weights.txt ;;
+            esac
+          done
+          cat weights.txt; df -h .
+      - name: Average and score on dev
+        run: python -m g2p.soup $(cat weights.txt)
+      - name: Free the disk
+        run: rm -rf build/ck build/zips
+      - name: Export and score
+        run: python -m g2p.export
+      - run: |
+          { echo '## Dev'; echo; echo '```'; cat build/train/soup.json; echo '```'; echo; cat build/release/report.md; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: soup-pack
+          path: build/release
+          retention-days: 3
