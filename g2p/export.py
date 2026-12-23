@@ -76,12 +76,18 @@ def main():
                                     "logits": {0: "batch", 1: "length"}}, do_constant_folding=True, dynamo=False)
 
     # int8: per-channel weights; the output layer (the last MatMul, 778 readings) stays fp32, it is small.
+    # reduce_range (7-bit weights): without it the u8s8 kernels of x86 CPUs without VNNI (AVX2, AVX-512 before
+    # Cascade Lake) can saturate, and the per-channel model then gives wrong answers with full confidence on those
+    # machines only (own-g2p-v4, mine run 51452033689: 银行 read xíng 2,749 times).
     import onnx
     from onnxruntime.quantization import QuantType, quantize_dynamic
     matmuls = [n.name for n in onnx.load(str(onnx_path)).graph.node if n.op_type in ("MatMul", "Gemm")]
     quantize_dynamic(str(onnx_path), str(pack / "model.int8.onnx"), weight_type=QuantType.QInt8, per_channel=True,
-                     nodes_to_exclude=matmuls[-1:])
-    log(f"int8: {len(matmuls) - 1} of {len(matmuls)} MatMul/Gemm quantized per channel, {matmuls[-1:]} kept fp32")
+                     reduce_range=True, nodes_to_exclude=matmuls[-1:])
+    log(f"int8: {len(matmuls) - 1} of {len(matmuls)} MatMul/Gemm quantized per channel (7-bit range), {matmuls[-1:]} kept fp32")
+    cpu = Path("/proc/cpuinfo").read_text() if Path("/proc/cpuinfo").exists() else ""
+    log("CPU:", next((l.split(":", 1)[1].strip() for l in cpu.splitlines() if l.startswith("model name")), "?"),
+        "| VNNI:", "yes" if ("avx512_vnni" in cpu or "avx_vnni" in cpu) else "no")
 
     # PyTorch and ONNX must agree on a few sentences of different lengths.
     import onnxruntime as ort
@@ -97,6 +103,16 @@ def main():
             log(f"{name} vs PyTorch, {len(t)} chars: max |diff| {diff:.4f}")
             if name == "model.onnx":
                 assert diff < 1e-2, "fp32 ONNX differs from PyTorch"
+
+    # int8 and fp32 must give the same readings almost everywhere (catches a broken quantization on this CPU).
+    from .common import read_jsonl
+    dev_texts = [r["text"] for r in read_jsonl(Path(a.data) / "dev.jsonl", 3000)]
+    fp32 = G2P(pack, "model.onnx")
+    ref, got = fp32.readings_of(dev_texts), G2P(pack, "model.int8.onnx").readings_of(dev_texts)
+    pairs = [(x, y) for t, r, g in zip(dev_texts, ref, got) for c, x, y in zip(t, r, g) if c in fp32.columns]
+    agree = sum(x == y for x, y in pairs) / max(1, len(pairs))
+    log(f"int8 vs fp32 on {len(dev_texts)} dev sentences: {agree:.4%} of the readings agree")
+    assert agree > 0.995, "int8 model disagrees with fp32: broken quantization"
 
     scores = {}
     for name in ("model.onnx", "model.int8.onnx"):
