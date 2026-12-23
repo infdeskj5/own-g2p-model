@@ -61,4 +61,5 @@ Fine-tuning of own-g2p-v2 (`init_checkpoint` = `checkpoint-run50904222966.zip`, 
 - **`data-run51222126360.zip`**. `build/data` with cap 6000 and the corrections up to commit 508c7a5 (before the second audit review).
 - **`audit-run51222126360.zip`**. Label audit of that data: 780 word groups (3,170 labels), 339 one-character groups (38,856 labels). Reviewed into `data/corrections/items_audit_v3.tsv` and `items_audit_v3_aishell.tsv`.
 - **`mine-run51222120980.zip`**. Mining with own-g2p-v3: 441 test errors, 597 training/dev flags. Reviewed into `items_tests_review_v3.tsv` and `items_mined_v3.tsv`.
-- **`checkpoint-pack-run51223551073.zip`**. own-g2p-v3 (last weights) exported again with per-channel int8 (output layer fp32), to measure the new quantization: the int8 loss on everyday CPP polyphones fell from 0.10 to 0.03 points.
+
+The `checkpoint-pack` of run 51223551073 (own-g2p-v3 exported again with per-channel int8, output layer fp32) was deleted, not archived: it only measured the new quantization (int8 loss on everyday CPP polyphones 0.10 -> 0.03 points; int8 zip 29.6 -> 45.8 MB, the per-channel weights compress less).
