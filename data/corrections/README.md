@@ -37,6 +37,12 @@ Indexes count characters from 0. Readings use numbered tones, `v` for ü (`lv4`)
   抛头露面 lòu, 华为 wéi, 分拆 fēn, 宿 xiù for lunar mansions, 男子 zǐ...).
 - `patterns.tsv` rules of 2026-12-22 for names and transliterations, where AISHELL-3 is inconsistent:
   塞尔维亚/布鲁塞尔 sài, 冠军/夺冠/卢冠廷 guàn, 任贤齐/任丘 rén, 朝阳区 cháo, 华山 huà, 刘德华 huá.
+- `items_audit_v3.tsv` (477 rows) and `items_audit_v3_aishell.tsv` (99 rows, 2026-12-22): second review of the
+  label audit (data.yml run 51222126360): the 699 word groups `audit_decisions.tsv` had not covered (most are word-split
+  errors and were kept), and the one-character groups of the AISHELL-3 training transcripts (film 片 piàn, 张柏芝 bǎi,
+  撒切尔 qiè, 岗 gǎng). The other one-character groups (38,000 labels, mostly names and literary readings) are still not reviewed.
+- `items_tests_review_v3.tsv` (8 rows) and `items_mined_v3.tsv` (98 rows, 2026-12-23): the review with own-g2p-v3
+  (mine run 51222120980), limited to flags the v1 and v2 reviews had not seen (波罗的海 dì, 炸制 zhá, 孙子兵法 zǐ...).
 - `patterns.tsv` and further `items_*.tsv`: from the audit workflow (`audit` job of `data.yml`), which
   lists every label that both pypinyin and pinyin-pro contradict inside a dictionary word, grouped by
   word. Each group is checked against a dictionary before it becomes a rule.

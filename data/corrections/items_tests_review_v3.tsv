@@ -1,0 +1,11 @@
+# Test-set golds re-checked after own-g2p-v3 (2026-12-23): the v3 test errors the v1 and v2 reviews had not seen
+# (g2p/mine.py, run 51222120980). a/b = both accepted. The other errors are the model's.
+text	index	char	old	new	note
+与我们一起努力把北京建设得更美好	12	得	de2	de5	test_everyday aishell3/test/SSB08510048.wav
+二十三，糖瓜粘， 二十四，扫房子，	6	粘	nian2	zhan1	test_cpp cpp/test/7876
+在接受采访时露出不悦之色被炮轰耍大牌	6	露	lu4	lou4/lu4	test_everyday aishell3/test/SSB12210461.wav
+波罗的海(2张)波罗的海是北欧重要航道	10	的	de5	di4	test_cvte cvte/734081
+波罗的海(2张)波罗的海是北欧重要航道	2	的	de5	di4	test_cvte cvte/734081
+种啥得啥	0	种	zhong3	zhong4	test_everyday aishell3/test/SSB19180471.wav
+经过炸制后的伊府面，可以保存半个多月。	2	炸	zha4	zha2	test_cpp cpp/test/5887
+还看宁泽涛向世锦赛奖牌发起冲击	2	宁	ning2	ning2/ning4	test_everyday aishell3/test/SSB19020373.wav
