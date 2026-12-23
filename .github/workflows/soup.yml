@@ -52,7 +52,7 @@ jobs:
       - name: Get the checkpoints
         run: |
           set -euo pipefail
-          n=0
+          n=0; mkdir -p build/ck
           for asset in ${{ inputs.assets }}; do
             n=$((n + 1)); gh release download "${asset%%/*}" -p "${asset#*/}" -D build/zips
             unzip -q "build/zips/${asset#*/}" -d "build/ck/$n"; rm "build/zips/${asset#*/}"
