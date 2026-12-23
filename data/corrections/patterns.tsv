@@ -32,3 +32,5 @@ pattern	new	only	note
 (?<![中京繁才年韶芳])(华)山	hua4	*	华山 Huàshān; 中华山水 京华山庄 left alone
 文(华)	hua2	*	文华 wénhuá (文华东方, 文华大酒店)
 德(华)	hua2	*	刘德华 Déhuá
+华(为)(?!什么|何|了)	wei2	*	华为 Huáwéi (AISHELL-3 writes wèi a few times)
+(?:均|誉|约定|评定|认定|确定|规定|下调|上调)(为)(?!了|什么|何|之)	wei2	*	均为 誉为 约定为 下调为...: wéi

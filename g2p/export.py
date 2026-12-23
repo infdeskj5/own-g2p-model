@@ -75,8 +75,13 @@ def main():
                       dynamic_axes={"input_ids": {0: "batch", 1: "length"}, "attention_mask": {0: "batch", 1: "length"},
                                     "logits": {0: "batch", 1: "length"}}, do_constant_folding=True, dynamo=False)
 
+    # int8: per-channel weights; the output layer (the last MatMul, 778 readings) stays fp32, it is small.
+    import onnx
     from onnxruntime.quantization import QuantType, quantize_dynamic
-    quantize_dynamic(str(onnx_path), str(pack / "model.int8.onnx"), weight_type=QuantType.QInt8)
+    matmuls = [n.name for n in onnx.load(str(onnx_path)).graph.node if n.op_type in ("MatMul", "Gemm")]
+    quantize_dynamic(str(onnx_path), str(pack / "model.int8.onnx"), weight_type=QuantType.QInt8, per_channel=True,
+                     nodes_to_exclude=matmuls[-1:])
+    log(f"int8: {len(matmuls) - 1} of {len(matmuls)} MatMul/Gemm quantized per channel, {matmuls[-1:]} kept fp32")
 
     # PyTorch and ONNX must agree on a few sentences of different lengths.
     import onnxruntime as ort

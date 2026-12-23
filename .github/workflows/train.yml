@@ -28,6 +28,9 @@ on:
       init_checkpoint:
         description: "Fine-tune instead of starting from the encoder: <release tag>/<checkpoint zip> (build/train of a finished training)"
         default: ""
+      init_from:
+        description: "Weights of init_checkpoint to start from: best (best.pt) or last (state.pt)"
+        default: "best"
       cap:
         description: "CVTE-Poly sentences kept per (character, reading), see g2p/prepare.py (data/boost.tsv raises it for some characters)"
         default: "6000"
@@ -105,12 +108,12 @@ jobs:
         if: inputs.mode == 'smoke'
         run: |
           python -m g2p.train --encoder "${{ inputs.encoder }}" --revision "${{ inputs.revision }}" --limit 3000 --epochs 1 --eval-every 40 --dev-limit 300 \
-            --lr "${{ inputs.lr }}" --head-lr "${{ inputs.head_lr }}" $([ -d build/init ] && echo --init build/init)
+            --lr "${{ inputs.lr }}" --head-lr "${{ inputs.head_lr }}" $([ -d build/init ] && echo --init build/init --init-from "${{ inputs.init_from }}")
       - name: Train (round ${{ inputs.round }})
         if: inputs.mode == 'full'
         run: |
           python -m g2p.train --encoder "${{ inputs.encoder }}" --revision "${{ inputs.revision }}" --epochs "${{ inputs.epochs }}" --minutes 300 \
-            --lr "${{ inputs.lr }}" --head-lr "${{ inputs.head_lr }}" $([ -d build/init ] && echo --init build/init)
+            --lr "${{ inputs.lr }}" --head-lr "${{ inputs.head_lr }}" $([ -d build/init ] && echo --init build/init --init-from "${{ inputs.init_from }}")
       - uses: actions/upload-artifact@v4
         if: inputs.mode == 'full'
         with:

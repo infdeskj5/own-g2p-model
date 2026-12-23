@@ -74,9 +74,11 @@ def main():
     ap.add_argument("--head-lr", type=float, default=1e-3)
     ap.add_argument("--minutes", type=float, default=320)
     ap.add_argument("--eval-every", type=int, default=3000, help="steps between dev evaluations")
-    ap.add_argument("--dev-limit", type=int, default=6000, help="dev sentences used to pick the checkpoint")
+    ap.add_argument("--dev-limit", type=int, default=0, help="dev sentences used to pick the checkpoint (0 = all)")
     ap.add_argument("--limit", type=int, default=0, help="first N training sentences only (smoke test)")
     ap.add_argument("--init", default="", help="build/train folder of a trained model to fine-tune")
+    ap.add_argument("--init-from", choices=["best", "last"], default="best",
+                    help="weights of --init to start from: best.pt or the last step in state.pt")
     a = ap.parse_args()
     started = time.time()
     work = Path(a.work)
@@ -90,7 +92,10 @@ def main():
     train_rows = read_jsonl(Path(a.data) / "train.jsonl", a.limit)
     dev_rows = read_jsonl(Path(a.data) / "dev.jsonl")
     random.Random(3).shuffle(dev_rows)
-    dev_rows = dev_rows[:a.dev_limit if not a.limit else min(a.dev_limit, max(200, a.limit // 10))]
+    if a.limit:
+        dev_rows = dev_rows[:min(a.dev_limit or len(dev_rows), max(200, a.limit // 10))]
+    elif a.dev_limit:
+        dev_rows = dev_rows[:a.dev_limit]
 
     state_path, best_path, cfg_path = work / "state.pt", work / "best.pt", work / "config.json"
     if state_path.exists():
@@ -104,15 +109,18 @@ def main():
                 f"{f} of {init} differs from the data's: the heads would not match"
         config = json.loads((init / "config.json").read_text(encoding="utf-8"))
         config.update({"epochs": a.epochs, "batch": a.batch, "lr": a.lr, "head_lr": a.head_lr, "limit": a.limit,
-                       "init": str(init)})
+                       "init": f"{init} ({a.init_from})"})
         model = from_config(config)
-        model.load_state_dict(torch.load(init / "best.pt", map_location="cpu", weights_only=True))
+        if a.init_from == "last":
+            model.load_state_dict(torch.load(init / "state.pt", map_location="cpu", weights_only=True)["model"])
+        else:
+            model.load_state_dict(torch.load(init / "best.pt", map_location="cpu", weights_only=True))
         vocab = Vocab.load(init / "vocab.txt")
         cfg_path.write_text(json.dumps(config, indent=2), encoding="utf-8")
         vocab.save(work / "vocab.txt")
         for f in ("labels.txt", "readings.json"):
             shutil.copy(Path(a.data) / f, work / f)
-        log(f"fine-tuning {init / 'best.pt'}")
+        log(f"fine-tuning the {a.init_from} weights of {init}")
     else:
         seen = Counter(c for r in train_rows for c in r["text"])
         chars = {c for c, n in seen.items() if n >= 3} | labels.poly
