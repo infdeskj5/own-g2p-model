@@ -63,3 +63,9 @@ Fine-tuning of own-g2p-v2 (`init_checkpoint` = `checkpoint-run50904222966.zip`, 
 - **`mine-run51222120980.zip`**. Mining with own-g2p-v3: 441 test errors, 597 training/dev flags. Reviewed into `items_tests_review_v3.tsv` and `items_mined_v3.tsv`.
 
 The `checkpoint-pack` of run 51223551073 (own-g2p-v3 exported again with per-channel int8, output layer fp32) was deleted, not archived: it only measured the new quantization (int8 loss on everyday CPP polyphones 0.10 -> 0.03 points; int8 zip 29.6 -> 45.8 MB, the per-channel weights compress less).
+
+## Training checkpoint of own-g2p-v4 (workflow "Train, export and release", `train.yml`)
+
+Fine-tuning of the own-g2p-v3 weights (`checkpoint-run51037537644.zip`, `--init-from last`, 1 epoch, lr 2e-5, head lr 2e-4) on the data with the corrections of 2026-12-23, checkpoint chosen on the whole dev. Round 1 (run 51230554074) was deleted. `best.pt` = step 12,000 (dev 99.18%, the own-g2p-v4 release), `state.pt` = the last step 21,753 (dev 99.17%).
+
+- **`checkpoint-run51279653877.zip`** (about 823 MB). Round 2, training finished.
