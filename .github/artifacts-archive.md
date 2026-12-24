@@ -69,3 +69,5 @@ The `checkpoint-pack` of run 51223551073 (own-g2p-v3 exported again with per-cha
 Fine-tuning of the own-g2p-v3 weights (`checkpoint-run51037537644.zip`, `--init-from last`, 1 epoch, lr 2e-5, head lr 2e-4) on the data with the corrections of 2026-12-23, checkpoint chosen on the whole dev. Round 1 (run 51230554074) was deleted. `best.pt` = step 12,000 (dev 99.18%, the own-g2p-v4 release), `state.pt` = the last step 21,753 (dev 99.17%).
 
 - **`checkpoint-run51279653877.zip`** (about 823 MB). Round 2, training finished.
+
+Deleted, not archived (2026-12-24): the `soup-pack` artifacts of runs 51455861913 and 51467487909 (the second one is the `own-g2p-v5` release) and the `mine` artifact of run 51452033689 (mining with own-g2p-v4: its training part used the v4 int8 model on a CPU without VNNI and is wrong).
