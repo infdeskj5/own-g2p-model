@@ -70,4 +70,4 @@ Fine-tuning of the own-g2p-v3 weights (`checkpoint-run51037537644.zip`, `--init-
 
 - **`checkpoint-run51279653877.zip`** (about 823 MB). Round 2, training finished.
 
-Deleted, not archived (2026-12-24): the `soup-pack` artifacts of runs 51455861913 and 51467487909 (the second one is the `own-g2p-v5` release) and the `mine` artifact of run 51452033689 (mining with own-g2p-v4: its training part used the v4 int8 model on a CPU without VNNI and is wrong).
+Deleted, not archived (2026-12-24): the `soup-pack` artifacts of runs 51455861913 and 51467487909 (the second one is the `own-g2p-v5` release) the `checkpoint-pack` of run 51452026372 (v4 last weights, scored only) and the `mine` artifact of run 51452033689 (mining with own-g2p-v4: its training part used the v4 int8 model on a CPU without VNNI and is wrong).
