@@ -71,3 +71,9 @@ Fine-tuning of the own-g2p-v3 weights (`checkpoint-run51037537644.zip`, `--init-
 - **`checkpoint-run51279653877.zip`** (about 823 MB). Round 2, training finished.
 
 Deleted, not archived (2026-12-24): the `soup-pack` artifacts of runs 51455861913 and 51467487909 (the second one is the `own-g2p-v5` release) the `checkpoint-pack` of run 51452026372 (v4 last weights, scored only) and the `mine` artifact of run 51452033689 (mining with own-g2p-v4: its training part used the v4 int8 model on a CPU without VNNI and is wrong).
+
+## own-g2p-v5: int8, fp16 and fp32 on the same gold (workflow "Score released packs", `evaluate.yml`)
+
+`own-g2p-fp16.zip` was added to the `own-g2p-v5` release by `fp16.yml` (run 51701430124): the fp32 weights stored as float16 (`g2p/fp16.py`), 95.1 MB, agreeing with fp32 on 100% of the 98,434 dev polyphones.
+
+- **`evaluation-run51702166827.zip`**. One `g2p/evaluate.py` report per model of `own-g2p-v5`, on the test files of commit `d2b8137`. CPP polyphones, exact, fp32 / fp16 / int8: everyday 99.18 / 99.18 / 99.15%, CPP test 98.72 / 98.72 / 98.53%, CVTE 99.09 / 99.09 / 99.06%. fp16 gives the same answers as fp32 at the same speed (3.4 ms per everyday sentence on the 4-vCPU runner); int8 0.9 ms.
