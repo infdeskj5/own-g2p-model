@@ -1,7 +1,8 @@
 name: Score released packs
 
 # Scores the packs of one or more releases on the test files of the current commit (g2p/evaluate.py),
-# so that models trained on different data are compared on the same gold. Result: the job summary.
+# so that models trained on different data are compared on the same gold: fp32, fp16 and int8 models,
+# whichever the release has. Result: the job summary and the "evaluation" artifact (one report per model).
 on:
   workflow_dispatch:
     inputs:
@@ -48,8 +49,13 @@ jobs:
             mkdir -p "build/pack/$tag"
             gh release download "$tag" -p 'own-g2p-*.zip' -D "build/zips/$tag"
             for z in build/zips/$tag/*.zip; do unzip -o -q "$z" -d "build/pack/$tag"; done
-            for m in model.onnx model.int8.onnx; do
+            for m in model.onnx model.fp16.onnx model.int8.onnx; do
+              [ -f "build/pack/$tag/$m" ] || continue
               python -m g2p.evaluate "build/pack/$tag" --model "$m" --out "build/eval-$tag-$m.md"
               { echo "# $tag: $m"; echo; cat "build/eval-$tag-$m.md"; echo; } >> "$GITHUB_STEP_SUMMARY"
             done
           done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evaluation
+          path: build/eval-*.md

@@ -1,0 +1,60 @@
+name: Export a release's model to fp16
+
+# g2p/fp16.py on the fp32 model of a release: float16 weights (half the file, float32 compute), checked
+# against fp32 on dev, then own-g2p-fp16.zip is added to the same release.
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release with own-g2p-fp32.zip; own-g2p-fp16.zip is added to it"
+        default: "own-g2p-v5"
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  fp16:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.release_tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: build/sources
+          key: sources-v1
+      - name: Install
+        run: python -m pip install onnx==1.17.0 onnxruntime==1.22.0 numpy==2.2.6
+      - name: Build the data
+        run: python -m g2p.prepare && head -12 build/data/stats.md
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      - name: Get the fp32 pack
+        run: |
+          set -euo pipefail
+          gh release download "$TAG" -p own-g2p-fp32.zip -D build/zips
+          mkdir -p build/pack
+          unzip -o -q build/zips/own-g2p-fp32.zip -d build/pack
+          ls -la build/pack
+      - name: Export and check
+        run: python -m g2p.fp16 build/pack --out build/fp16 && cat build/fp16/check.json
+      - name: Add to the release
+        run: |
+          set -euo pipefail
+          gh release upload "$TAG" build/fp16/own-g2p-fp16.zip --clobber
+          gh release view "$TAG" --json body -q .body > notes.md
+          if ! grep -q 'own-g2p-fp16.zip' notes.md; then
+            mb=$(python -c "import json; d = json.load(open('build/fp16/check.json')); print(f\"{d['zip_bytes'] / 1e6:.1f} MB (model {d['model_bytes'] / 1e6:.1f} MB); agrees with fp32 on {100 * d['agreement']:.2f}% of {d['polyphones']} dev polyphones\")")
+            { echo "- \`own-g2p-fp16.zip\` (added later, workflow \`fp16.yml\` run $GITHUB_RUN_ID): the fp32 weights stored as float16, $mb. ONNX Runtime turns them back into float32 when it loads the model: half the download, the same speed as fp32."; echo; cat notes.md; } > new.md
+            gh release edit "$TAG" --notes-file new.md
+          fi
+          gh release view "$TAG" --json assets -q '.assets[] | "\(.name) \(.size)"'
